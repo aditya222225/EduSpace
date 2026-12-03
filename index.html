@@ -1,0 +1,919 @@
+html_content = """<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSpace - Ruang Belajar Digital SMA/SMK</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --accent: #f59e0b;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        /* Navbar */
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .brand span {
+            color: var(--secondary);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+        }
+        .nav-links button {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .nav-links button:hover, .nav-links button.active {
+            background-color: #eff6ff;
+            color: var(--primary);
+        }
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        select.role-switcher {
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            background-color: var(--bg-light);
+        }
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Hero Beranda */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            padding: 3rem 2.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+        .hero-text {
+            max-width: 650px;
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+        .hero p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+        /* Cards & Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.15rem;
+            color: var(--secondary);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        /* Stats */
+        .stat-box {
+            text-align: center;
+            padding: 1.25rem;
+            background: var(--bg-light);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-bar input, .search-bar select {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .search-bar input { flex: 1; }
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--surface);
+        }
+        th, td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        /* Forms & Modals */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.6rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        /* Quiz Styling */
+        .quiz-option {
+            display: block;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .quiz-option:hover {
+            background-color: #eff6ff;
+            border-color: var(--primary);
+        }
+        /* Footer */
+        footer {
+            background-color: var(--secondary);
+            color: #cbd5e1;
+            padding: 2.5rem 2rem;
+            margin-top: 4rem;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+        .footer-grid h4 {
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+        .footer-grid a {
+            color: #94a3b8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .footer-grid a:hover { color: white; }
+        /* Notification Toast */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: white;
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand" onclick="showSection('beranda')">
+        🎓 Edu<span>Space</span>
+    </div>
+    <nav class="nav-links" id="mainNav">
+        <button onclick="showSection('beranda')" class="active" data-sec="beranda">Beranda</button>
+        <button onclick="showSection('dashboard')" data-sec="dashboard">Dashboard</button>
+        <button onclick="showSection('materi')" data-sec="materi">Katalog & Materi</button>
+        <button onclick="showSection('tugas')" data-sec="tugas">Tugas & Kuis</button>
+        <button onclick="showSection('jadwal')" data-sec="jadwal">Jadwal & Kalender</button>
+        <button onclick="showSection('diskusi')" data-sec="diskusi">Forum & Catatan</button>
+    </nav>
+    <div class="user-controls">
+        <select class="role-switcher" id="roleSelect" onchange="switchRole()" title="Simulasi Hak Akses Pengguna">
+            <option value="siswa">Peran: Peserta Didik</option>
+            <option value="guru">Peran: Guru</option>
+            <option value="admin">Peran: Administrator</option>
+        </select>
+        <button class="btn btn-outline" onclick="showSection('profil')">👤 Profil</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- 1. BERANDA -->
+    <section id="beranda" class="section active">
+        <div class="hero">
+            <div class="hero-text">
+                <span class="badge" style="background: rgba(255,255,255,0.2); color: white;">Ruang Belajar Digital SMA/SMK</span>
+                <h1>Selamat Datang di EduSpace</h1>
+                <p>Platform pembelajaran digital terpadu untuk mengakses materi pelajaran, modul e-book, tugas daring, kuis interaktif, serta informasi jadwal akademik secara terorganisasi.</p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    <button class="btn" style="background: white; color: var(--primary);" onclick="showSection('dashboard')">Buka Dashboard Saya</button>
+                    <button class="btn" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4);" onclick="showSection('materi')">Jelajahi Materi</button>
+                </div>
+            </div>
+            <div style="background: rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 12px; min-width: 260px;">
+                <h4 style="margin-bottom: 0.75rem;">📢 Pengumuman Terbaru</h4>
+                <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">• <strong>Penilaian Tengah Semester</strong> dimulai 14 Desember 2026.</p>
+                <p style="font-size: 0.85rem;">• Modul baru <strong>Administrasi Sistem Jaringan</strong> telah tersedia.</p>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 1rem;">Ringkasan Fitur Utama EduSpace</h2>
+        <div class="grid-3">
+            <div class="card">
+                <span class="badge">Sumber Belajar</span>
+                <h3>Katalog, Modul & Video</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem;">Akses materi mata pelajaran umum dan kejuruan SMA/SMK lengkap dengan video pembelajaran serta e-book yang dapat diunduh.</p>
+            </div>
+            <div class="card">
+                <span class="badge badge-warning">Evaluasi Daring</span>
+                <h3>Tugas Online & Kuis Interaktif</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem;">Kumpulkan tugas secara daring, kerjakan latihan soal interaktif dengan skor otomatis, dan pantau umpan balik dari guru.</p>
+            </div>
+            <div class="card">
+                <span class="badge badge-success">Manajemen Akademik</span>
+                <h3>Jadwal, Kalender & Diskusi</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem;">Pantau tenggat waktu tugas, kalender akademik sekolah, catat poin penting belajar, dan berdiskusi bersama guru.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. DASHBOARD (DINAMIS SESUAI PERAN: SISWA / GURU / ADMIN) -->
+    <section id="dashboard" class="section">
+        <!-- Dashboard Peserta Didik -->
+        <div id="dash-siswa">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div>
+                    <h2>Dashboard Peserta Didik</h2>
+                    <p style="color: var(--text-muted);">Halo, <strong>Aditya Pratama</strong> (Kelas XI TKJ 1 - SMK Negeri)</p>
+                </div>
+                <span class="badge badge-success">Status Aktif • Semester Ganjil 2026</span>
+            </div>
+
+            <div class="grid-3">
+                <div class="stat-box">
+                    <div class="stat-num">6</div>
+                    <div>Mata Pelajaran Diikuti</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" id="stat-tugas-siswa">2</div>
+                    <div>Tugas Belum Dikumpulkan</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">88.5</div>
+                    <div>Rata-Rata Nilai Kuis & Tugas</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📌 Tenggat Tugas Terdekat</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mata Pelajaran</th>
+                                <th>Judul Tugas</th>
+                                <th>Tenggat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sistem Informasi Manajemen</td>
+                                <td>Analisis Kebutuhan Sistem</td>
+                                <td>5 Des 2026</td>
+                                <td><button class="btn btn-primary" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="showSection('tugas')">Kerjakan</button></td>
+                            </tr>
+                            <tr>
+                                <td>Matematika</td>
+                                <td>Latihan Matriks & Vektor</td>
+                                <td>8 Des 2026</td>
+                                <td><button class="btn btn-primary" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="showSection('tugas')">Kerjakan</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Hasil & Nilai Terbaru</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Evaluasi</th>
+                                <th>Nilai</th>
+                                <th>Umpan Balik Guru</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Kuis Dasar Jaringan</td>
+                                <td><strong>90</strong></td>
+                                <td>Pemahaman konsep topologi sangat baik.</td>
+                            </tr>
+                            <tr>
+                                <td>Tugas Bahasa Indonesia</td>
+                                <td><strong>87</strong></td>
+                                <td>Struktur teks eksposisi sudah runtut.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Guru -->
+        <div id="dash-guru" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div>
+                    <h2>Dashboard Guru</h2>
+                    <p style="color: var(--text-muted);">Selamat bertugas, <strong>Ibu Suci Cahya Margaretah, S.Pd.</strong></p>
+                </div>
+                <button class="btn btn-primary" onclick="showToast('Formulir Tambah Materi dibuka di menu Katalog & Materi')">+ Tambah Materi Baru</button>
+            </div>
+            <div class="grid-3">
+                <div class="stat-box"><div class="stat-num">3</div><div>Kelas Diampu</div></div>
+                <div class="stat-box"><div class="stat-num">96</div><div>Total Peserta Didik</div></div>
+                <div class="stat-box"><div class="stat-num">14</div><div>Tugas Perlu Dinilai</div></div>
+            </div>
+            <div class="card">
+                <h3>Manajemen Penilaian & Umpan Balik Peserta Didik</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Peserta Didik</th>
+                            <th>Kelas</th>
+                            <th>Tugas</th>
+                            <th>Status</th>
+                            <th>Nilai</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Aditya Pratama</td>
+                            <td>XI TKJ 1</td>
+                            <td>Analisis Kebutuhan Sistem</td>
+                            <td><span class="badge badge-warning">Menunggu Nilai</span></td>
+                            <td><input type="number" id="nilai-1" value="92" style="width:65px; padding:0.25rem;"></td>
+                            <td><button class="btn btn-primary" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="showToast('Nilai berhasil disimpan & dikirim ke siswa!')">Simpan Nilai</button></td>
+                        </tr>
+                        <tr>
+                            <td>Camila Zasna</td>
+                            <td>XI TKJ 1</td>
+                            <td>Analisis Kebutuhan Sistem</td>
+                            <td><span class="badge badge-success">Dinilai</span></td>
+                            <td>95</td>
+                            <td><button class="btn btn-outline" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="showToast('Umpan balik diperbarui')">Edit</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Dashboard Admin -->
+        <div id="dash-admin" style="display: none;">
+            <h2>Dashboard Administrator</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Pengelolaan Pengguna, Hak Akses, Konten, dan Pengumuman Sistem EduSpace</p>
+            <div class="grid-3">
+                <div class="stat-box"><div class="stat-num">420</div><div>Total Akun Terdaftar</div></div>
+                <div class="stat-box"><div class="stat-num">48</div><div>Modul & Materi Aktif</div></div>
+                <div class="stat-box"><div class="stat-num">5</div><div>Pengumuman Aktif</div></div>
+            </div>
+            <div class="card">
+                <h3>Manajemen Pengguna & Peran</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Pengguna</th>
+                            <th>Email</th>
+                            <th>Peran</th>
+                            <th>Status</th>
+                            <th>Kontrol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Aditya Pratama</td>
+                            <td>aditya222225@smk.sch.id</td>
+                            <td>Peserta Didik</td>
+                            <td><span class="badge badge-success">Aktif</span></td>
+                            <td><button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="showToast('Hak akses pengguna diperbarui')">Ubah Peran</button></td>
+                        </tr>
+                        <tr>
+                            <td>Suci Cahya Margaretah</td>
+                            <td>suci.guru@smk.sch.id</td>
+                            <td>Guru</td>
+                            <td><span class="badge badge-success">Aktif</span></td>
+                            <td><button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="showToast('Hak akses pengguna diperbarui')">Ubah Peran</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. KATALOG MATA PELAJARAN, MATERI, VIDEO & E-BOOK -->
+    <section id="materi" class="section">
+        <h2>Katalog Mata Pelajaran & Sumber Belajar</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Cari materi pembelajaran teks, video pendukung, serta unduh modul e-book SMA/SMK.</p>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" onkeyup="filterMateri()" placeholder="Cari judul materi atau topik pembelajaran...">
+            <select id="categoryFilter" onchange="filterMateri()">
+                <option value="all">Semua Kategori</option>
+                <option value="Kejuruan">Kejuruan (SMK)</option>
+                <option value="Umum">Mata Pelajaran Umum</option>
+            </select>
+        </div>
+
+        <div class="grid-3" id="materiGrid">
+            <div class="card materi-item" data-cat="Kejuruan">
+                <span class="badge">Kejuruan • Kelas XI</span>
+                <h3>Sistem Informasi Manajemen</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Konsep dasar SIM, model pengembangan ADDIE, serta pengelolaan basis data pendidikan.</p>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="font-size:0.8rem;" onclick="openMateriDetail('Sistem Informasi Manajemen', 'Tujuan: Memahami konsep SIM dan penerapannya di lingkungan sekolah.<br><br>Uraian: Sistem Informasi Manajemen mengintegrasikan data akademik, pengelolaan materi, dan evaluasi peserta didik secara terstruktur.')">📖 Baca Materi</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="showToast('Memutar Video Pembelajaran SIM...')">▶️ Video</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="bookmarkMateri('Sistem Informasi Manajemen')">🔖 Simpan</button>
+                </div>
+            </div>
+
+            <div class="card materi-item" data-cat="Kejuruan">
+                <span class="badge">Kejuruan • Kelas XI</span>
+                <h3>Administrasi Infrastruktur Jaringan</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Konfigurasi VLAN, routing statis dan dinamis, serta keamanan jaringan komputer.</p>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="font-size:0.8rem;" onclick="openMateriDetail('Administrasi Infrastruktur Jaringan', 'Tujuan: Peserta didik mampu mengonfigurasi VLAN dan routing.<br><br>Uraian: Virtual LAN membagi satu jaringan fisik menjadi beberapa domain broadcast terisolasi untuk meningkatkan efisiensi.')">📖 Baca Materi</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="showToast('Mengunduh E-Book PDF Jaringan...')">📥 E-Book</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="bookmarkMateri('Administrasi Infrastruktur Jaringan')">🔖 Simpan</button>
+                </div>
+            </div>
+
+            <div class="card materi-item" data-cat="Umum">
+                <span class="badge badge-success">Umum • Kelas XI</span>
+                <h3>Matematika Terapan: Matriks</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Operasi penjumlahan, perkalian matriks, determinan, dan invers matriks ordo 2x2 dan 3x3.</p>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="font-size:0.8rem;" onclick="openMateriDetail('Matematika Terapan: Matriks', 'Tujuan: Menyelesaikan persoalan matriks dalam kehidupan sehari-hari.<br><br>Uraian: Matriks adalah susunan bilangan berbentuk persegi panjang yang diatur menurut baris dan kolom.')">📖 Baca Materi</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="showToast('Mengunduh Modul Matematika PDF...')">📥 E-Book</button>
+                    <button class="btn btn-outline" style="font-size:0.8rem;" onclick="bookmarkMateri('Matematika Terapan: Matriks')">🔖 Simpan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Detail Materi -->
+        <div id="materiReader" class="card" style="display:none; border-left: 4px solid var(--primary); margin-top: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 id="readerTitle">Judul Materi</h3>
+                <button class="btn btn-outline" onclick="document.getElementById('materiReader').style.display='none'">Tutup</button>
+            </div>
+            <p id="readerBody" style="margin-top: 1rem;"></p>
+        </div>
+    </section>
+
+    <!-- 4. TUGAS ONLINE & KUIS INTERAKTIF -->
+    <section id="tugas" class="section">
+        <h2>Tugas Online & Kuis Interaktif</h2>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <!-- Pengumpulan Tugas -->
+            <div class="card">
+                <span class="badge badge-warning">Tenggat: 5 Desember 2026</span>
+                <h3>Pengumpulan Tugas: Analisis Kebutuhan Sistem</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">Buatlah analisis kebutuhan pengguna (peserta didik & guru) pada sistem pembelajaran daring dalam format ringkasan atau lampiran berkas.</p>
+                <div class="form-group">
+                    <label>Jawaban Singkat / Tautan Dokumen</label>
+                    <textarea id="tugasJawaban" rows="3" placeholder="Tuliskan jawaban atau tempel tautan dokumen tugas Anda di sini..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Unggah Berkas (PDF / DOCX)</label>
+                    <input type="file" id="tugasFile">
+                </div>
+                <button class="btn btn-primary" onclick="submitTugas()">Kirim Tugas Sekarang</button>
+                <p id="statusTugas" style="margin-top: 0.75rem; font-weight: 600; color: var(--success);"></p>
+            </div>
+
+            <!-- Kuis Interaktif -->
+            <div class="card">
+                <span class="badge">Kuis Interaktif • 2 Soal</span>
+                <h3>Latihan Pemahaman: Konsep ADDIE & SIM</h3>
+                <div style="margin-top: 1rem;">
+                    <p style="font-weight: 600; margin-bottom: 0.5rem;">1. Tahapan pertama dalam model pengembangan ADDIE adalah...</p>
+                    <label class="quiz-option"><input type="radio" name="q1" value="a"> Analysis (Analisis kebutuhan pengguna)</label>
+                    <label class="quiz-option"><input type="radio" name="q1" value="b"> Evaluation (Evaluasi akhir sistem)</label>
+
+                    <p style="font-weight: 600; margin: 1rem 0 0.5rem;">2. Siapa yang bertugas mengatur akun dan peran pengguna pada EduSpace?</p>
+                    <label class="quiz-option"><input type="radio" name="q2" value="a"> Peserta Didik</label>
+                    <label class="quiz-option"><input type="radio" name="q2" value="b"> Administrator</label>
+
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="cekKuis()">Selesai & Lihat Skor</button>
+                    <div id="hasilKuis" style="margin-top: 0.75rem; font-weight: 700;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. JADWAL & KALENDER AKADEMIK -->
+    <section id="jadwal" class="section">
+        <h2>Jadwal Pembelajaran & Kalender Akademik</h2>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="card">
+                <h3>🗓️ Jadwal Pelajaran Mingguan</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hari</th>
+                            <th>Pukul</th>
+                            <th>Mata Pelajaran</th>
+                            <th>Guru Pengampu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Senin</td>
+                            <td>07.30 - 09.30</td>
+                            <td>Sistem Informasi Manajemen</td>
+                            <td>Suci Cahya M., S.Pd.</td>
+                        </tr>
+                        <tr>
+                            <td>Selasa</td>
+                            <td>08.00 - 10.00</td>
+                            <td>Infrastruktur Jaringan</td>
+                            <td>Camila Zasna, S.Kom.</td>
+                        </tr>
+                        <tr>
+                            <td>Rabu</td>
+                            <td>09.30 - 11.30</td>
+                            <td>Matematika Terapan</td>
+                            <td>Vina Amelia, M.Pd.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>📅 Kalender Akademik Desember 2026</h3>
+                <ul style="list-style: none; margin-top: 0.75rem;">
+                    <li style="padding: 0.65rem 0; border-bottom: 1px solid var(--border);">
+                        <strong>5 Des 2026:</strong> Batas Akhir Pengumpulan Tugas SIM
+                    </li>
+                    <li style="padding: 0.65rem 0; border-bottom: 1px solid var(--border);">
+                        <strong>14 - 19 Des 2026:</strong> Pelaksanaan Ujian Akhir Semester (UAS)
+                    </li>
+                    <li style="padding: 0.65rem 0;">
+                        <strong>23 Des 2026:</strong> Pembagian Laporan Hasil Belajar (Rapor)
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. FORUM DISKUSI, BOOKMARK & CATATAN BELAJAR -->
+    <section id="diskusi" class="section">
+        <h2>Forum Diskusi & Catatan Belajar Pribadi</h2>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="card">
+                <h3>💬 Forum Diskusi Kelas</h3>
+                <div id="forumList" style="margin-bottom: 1rem; max-height: 250px; overflow-y: auto;">
+                    <div style="padding: 0.75rem; background: var(--bg-light); border-radius: 8px; margin-bottom: 0.5rem;">
+                        <strong>Sabrina Putri (Siswa):</strong> Bu, untuk tugas analisis sistem apakah boleh menggunakan studi kasus perpustakaan sekolah?
+                    </div>
+                    <div style="padding: 0.75rem; background: #eff6ff; border-radius: 8px; margin-bottom: 0.5rem;">
+                        <strong>Ibu Suci (Guru):</strong> Boleh sekali Sabrina, silakan dijabarkan aktor dan kebutuhan fiturnya ya.
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <input type="text" id="forumInput" placeholder="Tulis pertanyaan atau tanggapan diskusi..." style="flex:1; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
+                    <button class="btn btn-primary" onclick="postForum()">Kirim</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📝 Catatan Belajar & Bookmark Materi</h3>
+                <div class="form-group">
+                    <label>Judul Catatan</label>
+                    <input type="text" id="noteTitle" placeholder="Contoh: Rangkuman Model ADDIE">
+                </div>
+                <div class="form-group">
+                    <label>Isi Ringkasan</label>
+                    <textarea id="noteContent" rows="2" placeholder="Catat poin penting materi..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="simpanCatatan()">Simpan Catatan</button>
+                <div id="savedNotes" style="margin-top: 1rem;"></div>
+                <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border);">
+                <h4>🔖 Materi yang Di-Bookmark:</h4>
+                <ul id="bookmarkList" style="margin-left: 1.25rem; margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                    <li>Belum ada materi ditandai.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. PROFIL PENGGUNA & BANTUAN -->
+    <section id="profil" class="section">
+        <div class="grid-2">
+            <div class="card">
+                <h3>👤 Profil Pengguna</h3>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label>Nama Lengkap</label>
+                    <input type="text" value="Aditya Pratama">
+                </div>
+                <div class="form-group">
+                    <label>Kelas / Jurusan</label>
+                    <input type="text" value="XI TKJ 1 - Teknik Komputer dan Jaringan">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" value="aditya222225@smk.sch.id">
+                </div>
+                <button class="btn btn-primary" onclick="showToast('Perubahan profil berhasil disimpan!')">Perbarui Profil</button>
+            </div>
+
+            <div class="card">
+                <h3>ℹ️ Tentang EduSpace & Pusat Bantuan</h3>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0.75rem 0;">
+                    <strong>EduSpace - Ruang Belajar Digital</strong> dirancang oleh Kelompok 3 Prodi Manajemen Pendidikan, Fakultas Ilmu Pendidikan, Universitas Negeri Surabaya (UNESA) Tahun 2026 menggunakan metode pengembangan <strong>ADDIE</strong>.
+                </p>
+                <h4 style="margin-top: 1rem;">Kontak & Saran</h4>
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <textarea rows="2" placeholder="Sampaikan kendala teknis atau saran pengembangan website..."></textarea>
+                </div>
+                <button class="btn btn-outline" onclick="showToast('Terima kasih! Masukan Anda telah dikirim ke Administrator.')">Kirim Masukan</button>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <div class="footer-grid">
+        <div>
+            <h4>🎓 EduSpace</h4>
+            <p style="font-size: 0.85rem;">Ruang Belajar Digital untuk Peserta Didik SMA/SMK. Mendukung pengelolaan pembelajaran yang teratur, interaktif, dan mudah diakses.</p>
+        </div>
+        <div>
+            <h4>Menu Cepat</h4>
+            <a onclick="showSection('beranda')">Beranda</a>
+            <a onclick="showSection('materi')">Katalog Mata Pelajaran</a>
+            <a onclick="showSection('tugas')">Tugas & Kuis Interaktif</a>
+            <a onclick="showSection('jadwal')">Kalender Akademik</a>
+        </div>
+        <div>
+            <h4>Informasi & Bantuan</h4>
+            <a onclick="showSection('profil')">Tentang EduSpace</a>
+            <a onclick="showSection('profil')">Pusat Bantuan</a>
+            <a onclick="showToast('Kebijakan Privasi: Data pembelajaran dilindungi sesuai standar keamanan akademik.')">Keamanan & Privasi</a>
+        </div>
+    </div>
+</footer>
+
+<div id="toast">Notifikasi</div>
+
+<script>
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('#mainNav button').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-sec') === id);
+        });
+    }
+
+    function switchRole() {
+        const role = document.getElementById('roleSelect').value;
+        document.getElementById('dash-siswa').style.display = role === 'siswa' ? 'block' : 'none';
+        document.getElementById('dash-guru').style.display = role === 'guru' ? 'block' : 'none';
+        document.getElementById('dash-admin').style.display = role === 'admin' ? 'block' : 'none';
+        showSection('dashboard');
+        showToast('Beralih ke tampilan hak akses: ' + role.toUpperCase());
+    }
+
+    function filterMateri() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cat = document.getElementById('categoryFilter').value;
+        document.querySelectorAll('.materi-item').forEach(item => {
+            const text = item.innerText.toLowerCase();
+            const itemCat = item.getAttribute('data-cat');
+            const matchText = text.includes(query);
+            const matchCat = cat === 'all' || itemCat === cat;
+            item.style.display = (matchText && matchCat) ? 'block' : 'none';
+        });
+    }
+
+    function openMateriDetail(title, content) {
+        document.getElementById('readerTitle').innerText = title;
+        document.getElementById('readerBody').innerHTML = content;
+        document.getElementById('materiReader').style.display = 'block';
+    }
+
+    function submitTugas() {
+        const ans = document.getElementById('tugasJawaban').value;
+        if (!ans.trim()) {
+            showToast('Harap isi jawaban atau unggah berkas terlebih dahulu.');
+            return;
+        }
+        document.getElementById('statusTugas').innerText = '✅ Tugas berhasil dikumpulkan pada ' + new Date().toLocaleTimeString();
+        document.getElementById('stat-tugas-siswa').innerText = '1';
+        showToast('Tugas berhasil dikirim!');
+    }
+
+    function cekKuis() {
+        const q1 = document.querySelector('input[name="q1"]:checked');
+        const q2 = document.querySelector('input[name="q2"]:checked');
+        if (!q1 || !q2) {
+            showToast('Silakan jawab semua soal kuis terlebih dahulu.');
+            return;
+        }
+        let skor = 0;
+        if (q1.value === 'a') skor += 50;
+        if (q2.value === 'b') skor += 50;
+        document.getElementById('hasilKuis').innerText = 'Skor Anda: ' + skor + ' / 100';
+        showToast('Kuis selesai! Skor Anda: ' + skor);
+    }
+
+    function postForum() {
+        const input = document.getElementById('forumInput');
+        if (!input.value.trim()) return;
+        const div = document.createElement('div');
+        div.style.cssText = 'padding: 0.75rem; background: var(--bg-light); border-radius: 8px; margin-bottom: 0.5rem;';
+        div.innerHTML = '<strong>Anda:</strong> ' + input.value;
+        document.getElementById('forumList').appendChild(div);
+        input.value = '';
+        showToast('Pesan diskusi dipublikasikan');
+    }
+
+    let bookmarks = [];
+    function bookmarkMateri(title) {
+        if (!bookmarks.includes(title)) {
+            bookmarks.push(title);
+            const list = document.getElementById('bookmarkList');
+            list.innerHTML = bookmarks.map(b => '<li>' + b + '</li>').join('');
+            showToast('Materi "' + title + '" ditambahkan ke Bookmark!');
+        } else {
+            showToast('Materi sudah ada di daftar Bookmark.');
+        }
+    }
+
+    function simpanCatatan() {
+        const title = document.getElementById('noteTitle').value;
+        const content = document.getElementById('noteContent').value;
+        if (!title || !content) return;
+        const box = document.createElement('div');
+        box.style.cssText = 'padding: 0.65rem; background: #fefce8; border: 1px solid #fef08a; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem;';
+        box.innerHTML = '<strong>' + title + '</strong><p>' + content + '</p>';
+        document.getElementById('savedNotes').appendChild(box);
+        document.getElementById('noteTitle').value = '';
+        document.getElementById('noteContent').value = '';
+        showToast('Catatan belajar tersimpan!');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+</script>
+
+</body>
+</html>
+"""
+
+with open("eduspace-website.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("File eduspace-website.html berhasil dibuat.")
